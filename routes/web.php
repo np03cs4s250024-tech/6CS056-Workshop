@@ -3,14 +3,42 @@
 
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
+// Public homepage
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Student resource routes
-Route::resource('students', StudentController::class);
+// Routes accessible only to guests
+Route::middleware('guest')->group(function () {
 
-// Course resource routes
-Route::resource('courses', CourseController::class);
+    // Display login form
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
+
+    // Handle login submission
+    Route::post('/login', [AuthController::class, 'login']);
+
+    // Display registration form
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
+
+    // Handle registration submission
+    Route::post('/register', [AuthController::class, 'register']);
+});
+
+// Routes accessible only to authenticated users
+Route::middleware('auth')->group(function () {
+
+    // Handle logout
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
+
+    // Student resource routes
+    Route::resource('students', StudentController::class);
+
+    // Course resource routes
+    Route::resource('courses', CourseController::class);
+});
