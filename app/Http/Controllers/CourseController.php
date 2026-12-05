@@ -4,41 +4,64 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
-    public function index()
+    // Display courses based on the user's role.
+    public function index(Request $request)
     {
-        return view('course.list', ['courses' => Course::all()]);
+        $user = $request->user();
+
+        $courses = $user->role === 'admin'
+            ? Course::all()
+            : $user->courses;
+
+        return view('course.list', ['courses' => $courses]);
     }
 
+    // Display course creation form.
     public function create()
     {
         return view('course.create');
     }
 
+    // Store a course under the authenticated user.
     public function store(Request $request)
     {
-        $course = Course::create($request->validate($this->rules()));
+        $validated = $request->validate($this->rules());
+
+        $course = $request->user()
+            ->courses()
+            ->create($validated);
 
         return redirect()
             ->route('courses.index')
             ->with('success', "Course {$course->name} created successfully!");
     }
 
+    // Display a course if the user has permission.
     public function show(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('course.detail', ['course' => $course]);
     }
 
+    // Display the edit form if the user has permission.
     public function edit(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('course.edit', ['course' => $course]);
     }
 
+    // Update a course if the user has permission.
     public function update(Request $request, Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         $course->update($request->validate($this->rules()));
 
         return redirect()
@@ -46,8 +69,11 @@ class CourseController extends Controller
             ->with('success', 'Course updated successfully!');
     }
 
+    // Delete a course if the user has permission.
     public function destroy(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         $course->delete();
 
         return redirect()
@@ -55,6 +81,7 @@ class CourseController extends Controller
             ->with('success', 'Course deleted successfully!');
     }
 
+    // Validation rules for courses.
     private function rules(): array
     {
         return [
