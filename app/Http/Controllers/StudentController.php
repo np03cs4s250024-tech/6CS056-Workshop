@@ -8,15 +8,50 @@ use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
+    // Display the student listing page.
+    // Student records will be loaded using Fetch API.
     public function index()
     {
-        $students = Student::all();
+        return view('student.list');
+    }
 
-        return view('student.list', [
-            'students' => $students,
+    // Return student records as JSON for AJAX search and pagination.
+    public function data(Request $request)
+    {
+        // Get the search keyword from the request.
+        $search = $request->input('search', '');
+
+        // Build the student database query.
+        $students = Student::query()
+            ->where(function ($query) use ($search) {
+
+                // Search students by name.
+                $query->where('name', 'LIKE', "%{$search}%")
+
+                    // Search students by email.
+                    ->orWhere('email', 'LIKE', "%{$search}%")
+
+                    // Search students by phone.
+                    ->orWhere('phone', 'LIKE', "%{$search}%");
+            })
+
+            // Sort students by ID.
+            ->orderBy('id')
+
+            // Display five students per page.
+            ->paginate(5);
+
+        // Return student records and pagination information as JSON.
+        return response()->json([
+            'data' => $students->items(),
+            'current_page' => $students->currentPage(),
+            'last_page' => $students->lastPage(),
+            'total' => $students->total(),
+            'per_page' => $students->perPage(),
         ]);
     }
 
+    // Display a single student's details.
     public function show(Student $student)
     {
         return view('student.detail', [
@@ -24,11 +59,13 @@ class StudentController extends Controller
         ]);
     }
 
+    // Display the create student form.
     public function create()
     {
         return view('student.create');
     }
 
+    // Store a new student in the database.
     public function store(Request $request)
     {
         $validated = $request->validate($this->rules());
@@ -40,6 +77,7 @@ class StudentController extends Controller
             ->with('success', "Student {$student->name} created successfully!");
     }
 
+    // Display the edit student form.
     public function edit(Student $student)
     {
         return view('student.edit', [
@@ -47,6 +85,7 @@ class StudentController extends Controller
         ]);
     }
 
+    // Update an existing student's information.
     public function update(Request $request, Student $student)
     {
         $validated = $request->validate($this->rules($student));
@@ -58,6 +97,7 @@ class StudentController extends Controller
             ->with('success', 'Student updated successfully!');
     }
 
+    // Delete a student from the database.
     public function destroy(Student $student)
     {
         $student->delete();
@@ -67,6 +107,7 @@ class StudentController extends Controller
             ->with('success', 'Student deleted successfully!');
     }
 
+    // Define validation rules for creating and updating students.
     private function rules(?Student $student = null): array
     {
         return [

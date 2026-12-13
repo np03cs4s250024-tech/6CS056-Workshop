@@ -36,6 +36,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
+    // Student data route for AJAX search and pagination
+    // Must be before the Student resource route
+    Route::get('/students/data', [StudentController::class, 'data'])
+        ->name('students.data');
+
     // Student resource routes
     Route::resource('students', StudentController::class);
 
