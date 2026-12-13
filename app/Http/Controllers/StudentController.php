@@ -9,21 +9,28 @@ use Illuminate\Validation\Rule;
 class StudentController extends Controller
 {
     // Display the student listing page.
-    // Student records will be loaded using Fetch API.
+    // Student records will be loaded separately using Fetch API.
     public function index()
     {
         return view('student.list');
     }
 
-    // Return student records as JSON for AJAX search and pagination.
+    // Return student records as JSON for Fetch API search and pagination.
     public function data(Request $request)
     {
-        // Get the search keyword from the request.
-        $search = $request->input('search', '');
+        // Get the search keyword and requested page.
+        $search = trim($request->input('search', ''));
+        $currentPage = max(1, (int) $request->input('page', 1));
 
-        // Build the student database query.
-        $students = Student::query()
-            ->where(function ($query) use ($search) {
+        // Set the number of students displayed per page.
+        $perPage = 5;
+
+        // Create the student database query.
+        $query = Student::query();
+
+        // Apply search condition when a search keyword exists.
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
 
                 // Search students by name.
                 $query->where('name', 'LIKE', "%{$search}%")
@@ -33,21 +40,30 @@ class StudentController extends Controller
 
                     // Search students by phone.
                     ->orWhere('phone', 'LIKE', "%{$search}%");
-            })
+            });
+        }
 
-            // Sort students by ID.
+        // Get the total number of matching students.
+        $totalStudents = $query->count();
+
+        // Calculate the last page.
+        $lastPage = max(1, (int) ceil($totalStudents / $perPage));
+
+        // Make sure the requested page is within the available range.
+        $currentPage = min($currentPage, $lastPage);
+
+        // Retrieve students using server-side pagination.
+        $students = $query
             ->orderBy('id')
-
-            // Display five students per page.
-            ->paginate(5);
+            ->skip(($currentPage - 1) * $perPage)
+            ->take($perPage)
+            ->get();
 
         // Return student records and pagination information as JSON.
         return response()->json([
-            'data' => $students->items(),
-            'current_page' => $students->currentPage(),
-            'last_page' => $students->lastPage(),
-            'total' => $students->total(),
-            'per_page' => $students->perPage(),
+            'students' => $students,
+            'current_page' => $currentPage,
+            'last_page' => $lastPage,
         ]);
     }
 
