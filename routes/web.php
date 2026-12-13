@@ -39,6 +39,11 @@ Route::middleware('auth')->group(function () {
     // Student resource routes
     Route::resource('students', StudentController::class);
 
+    // Course search route
+    // Must be before the Course resource route
+    Route::get('/courses/search', [CourseController::class, 'search'])
+        ->name('courses.search');
+
     // Course resource routes
     Route::resource('courses', CourseController::class);
 });
