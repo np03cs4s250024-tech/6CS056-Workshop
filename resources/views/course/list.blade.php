@@ -1,83 +1,93 @@
 
 <x-layouts.app title="Courses">
 
-    <h1>Courses</h1>
+    {{-- Page heading --}}
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 class="page-heading mb-0">Courses</h1>
 
-    <a href="{{ route('courses.create') }}" class="btn">
-        Create Course
-    </a>
+        <a href="{{ route('courses.create') }}" class="btn-primary">
+            + Create Course
+        </a>
+    </div>
 
     {{-- Course Search --}}
-    <div class="form-group">
+    <div class="search-group">
 
-        <label for="course-search">
+        <label for="course-search" class="search-label">
             Search Courses
         </label>
 
         <input
             type="search"
             id="course-search"
+            class="search-input"
             placeholder="Search by course name..."
         >
 
     </div>
 
     {{-- Courses Table --}}
-    <table>
+    <div class="table-container">
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Difficulty</th>
-                <th>Active</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        <table class="data-table">
 
-        <tbody id="course-results">
-
-            @forelse($courses as $course)
-
+            <thead>
                 <tr>
-                    <td>{{ $course->id }}</td>
-
-                    <td>{{ $course->name }}</td>
-
-                    <td>{{ $course->duration }} weeks</td>
-
-                    <td>{{ number_format($course->fee, 2) }}</td>
-
-                    <td>{{ $course->difficulty }}</td>
-
-                    <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
-
-                    <td>
-                        <a href="{{ route('courses.show', $course) }}">
-                            View
-                        </a>
-
-                        <a href="{{ route('courses.edit', $course) }}">
-                            Edit
-                        </a>
-
-                        <x-delete-form :action="route('courses.destroy', $course)" />
-                    </td>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Duration</th>
+                    <th>Fee</th>
+                    <th>Difficulty</th>
+                    <th>Active</th>
+                    <th>Actions</th>
                 </tr>
+            </thead>
 
-            @empty
+            <tbody id="course-results">
 
-                <tr>
-                    <td colspan="7">No courses found.</td>
-                </tr>
+                @forelse($courses as $course)
 
-            @endforelse
+                    <tr>
+                        <td>{{ $course->id }}</td>
 
-        </tbody>
+                        <td>{{ $course->name }}</td>
 
-    </table>
+                        <td>{{ $course->duration }} weeks</td>
+
+                        <td>{{ number_format($course->fee, 2) }}</td>
+
+                        <td>{{ $course->difficulty }}</td>
+
+                        <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
+
+                        <td>
+                            <a href="{{ route('courses.show', $course) }}"
+                               class="action-link">
+                                View
+                            </a>
+
+                            <a href="{{ route('courses.edit', $course) }}"
+                               class="action-link">
+                                Edit
+                            </a>
+
+                            <x-delete-form :action="route('courses.destroy', $course)" />
+                        </td>
+                    </tr>
+
+                @empty
+
+                    <tr>
+                        <td colspan="7">No courses found.</td>
+                    </tr>
+
+                @endforelse
+
+            </tbody>
+
+        </table>
+
+    </div>
 
     {{-- Course Search JavaScript --}}
     <script>
@@ -215,11 +225,13 @@
 
                     <td>
 
-                        <a href="/courses/${course.id}">
+                        <a href="/courses/${course.id}"
+                           class="action-link">
                             View
                         </a>
 
-                        <a href="/courses/${course.id}/edit">
+                        <a href="/courses/${course.id}/edit"
+                           class="action-link">
                             Edit
                         </a>
 
@@ -242,7 +254,7 @@
                                 value="DELETE"
                             >
 
-                            <button type="submit" class="btn">
+                            <button type="submit" class="btn-danger">
                                 Delete
                             </button>
 

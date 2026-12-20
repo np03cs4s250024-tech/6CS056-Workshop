@@ -1,63 +1,94 @@
 
 <x-layouts.app title="Students">
-    <h1>Students</h1>
 
-    {{-- Link to create a new student --}}
-    <a href="{{ route('students.create') }}" class="btn">
-        Create Student
-    </a>
+    {{-- Page heading and Create Student button --}}
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
 
-    {{-- Search input for filtering students --}}
-    <div style="margin: 20px 0;">
+        <h1 class="page-heading mb-0">Students</h1>
+
+        <a href="{{ route('students.create') }}" class="btn-primary">
+            + Create Student
+        </a>
+
+    </div>
+
+    {{-- Search input --}}
+    <div class="search-group">
+
+        <label for="student-search" class="search-label">
+            Search Students
+        </label>
+
         <input
             type="search"
             id="student-search"
+            class="search-input"
             placeholder="Search students..."
-            style="padding: 10px; width: 100%; max-width: 400px;"
         >
+
     </div>
 
     {{-- Student table --}}
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+    <div class="table-container">
 
-        {{-- JavaScript will load student records using Fetch API --}}
-        <tbody id="student-table-body">
-            <tr>
-                <td colspan="5">Loading students...</td>
-            </tr>
-        </tbody>
-    </table>
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            {{-- JavaScript loads student records --}}
+            <tbody id="student-table-body">
+
+                <tr>
+                    <td colspan="5">Loading students...</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
 
     {{-- Pagination controls --}}
-    <div id="student-pagination" style="margin-top: 20px;">
+    <div id="student-pagination" class="pagination-container">
 
-        {{-- Previous page button --}}
-        <button type="button" id="student-previous" disabled>
+        <button
+            type="button"
+            id="student-previous"
+            class="pagination-button"
+            disabled
+        >
             Previous
         </button>
 
-        {{-- Current page information --}}
-        <span id="student-page">Page 1</span>
+        <span id="student-page" class="pagination-info">
+            Page 1
+        </span>
 
-        {{-- Next page button --}}
-        <button type="button" id="student-next" disabled>
+        <button
+            type="button"
+            id="student-next"
+            class="pagination-button"
+            disabled
+        >
             Next
         </button>
+
     </div>
 
     {{-- Display error messages --}}
-    <p id="student-error" style="color: red;"></p>
+    <p id="student-error" class="error-message"></p>
+
 
     <script>
+
         // Get references to HTML elements.
         const searchInput = document.querySelector("#student-search");
         const studentTableBody = document.querySelector("#student-table-body");
@@ -99,14 +130,18 @@
                     <td>${escapeHTML(student.name)}</td>
                     <td>${escapeHTML(student.email)}</td>
                     <td>${escapeHTML(student.phone)}</td>
-                    <td>
-                        <a href="${studentBaseUrl}/${id}">View</a>
 
-                        <a href="${studentBaseUrl}/${id}/edit">Edit</a>
+                    <td>
+                        <a href="${studentBaseUrl}/${id}"
+                           class="action-link">View</a>
+
+                        <a href="${studentBaseUrl}/${id}/edit"
+                           class="action-link">Edit</a>
 
                         <form action="${studentBaseUrl}/${id}"
                               method="POST"
-                              style="display: inline;">
+                              class="inline-form"
+                              onsubmit="return confirm('Are you sure you want to delete this student?')">
 
                             <input
                                 type="hidden"
@@ -124,12 +159,10 @@
                                 value="DELETE"
                             >
 
-                            <button
-                                type="submit"
-                                onclick="return confirm('Are you sure you want to delete this student?')"
-                            >
+                            <button type="submit" class="btn-danger">
                                 Delete
                             </button>
+
                         </form>
                     </td>
                 </tr>
@@ -220,6 +253,7 @@
             errorMessage.textContent = '';
 
             try {
+
                 // Send the Fetch API request.
                 const response = await fetch(url, {
                     method: 'GET',
@@ -236,6 +270,11 @@
 
                 // Convert the response into JSON.
                 const data = await response.json();
+
+                // Ignore responses from older requests.
+                if (studentController !== requestController) {
+                    return;
+                }
 
                 // Update pagination state variables.
                 currentStudentPage = data.current_page;
@@ -314,5 +353,7 @@
                     }
                 });
         });
+
     </script>
+
 </x-layouts.app>
